@@ -19,15 +19,18 @@ These are the steps required, Details for the steps are outlined further below:
 1. Run qs.bat
 
 Tokenization:
+
 1. Add Parameters.xml
 1. Run qs.bat. 
 1. Get ProjectName.SetParameters.xml from deploy/ProjectName/v*.zip. Place in env/ProjectName folder as QA.xml, Live.xml, etc. Set values.
 
 CI:
+
 1. Add websitesCIPublishRoot to config.fsx
 1. Set CI server to use .\qs.bat builder=ci
 
 # .gitignore
+
 Ensure .quicksilver/, deploy/, out/ is ignored by source control. Ensure build/ is added to source control. 
 Ensure .nuget is added to source control, unless it's in PATH for all users. 
 Ensure tools/**/nunit-console.exe is in source control (or modify qs.bat to bring nunit.runners down).
