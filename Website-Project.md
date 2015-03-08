@@ -72,4 +72,43 @@ It can be a local tag for now (i.e. no need to push the tag).
 .\qs.bat
 ```
 
-This should create a deployable package in deploy/MyWebsite/v0.0.1-alpha.
+This should create a deployable package in deploy/MyWebsite/v0.0.1-alpha.zip.
+
+## Tokenization
+Note: MSDeploy tokenization is different from web.config transforms. 
+
+We now have a web project built, test and packaged up. We need a way of providing configuration parameters for different environments. The steps to do this are given below:
+
+### Parameters.xml
+**Add a file called Parameters.xml to the root of the project (i.e. .csproj, not solution) for the website.** It's build action should be none, and copy to output should be false. i.e., it's not needed in the project at runtime. The file declares parameters that are to be replaced during deployment. 
+
+Connection strings are automatically considered to be parameters that will be set at deployment time. Other parameters like app settings need declaring. Only declare settings that will vary from environment to environment.
+
+As an example, the sample website has a setting called MyMessage, who's value is displayed in the home page. To enable this parameter for tokenization, my Parameters.xml looks like the following:
+
+```
+<?xml version="1.0" encoding="utf-8" ?>
+<parameters>
+  <parameter name="My Message" description="Please provide a value for My Message" defaultValue="Unspecified" tags="Messages">
+    <parameterEntry kind="XmlFile" scope="\\web.config$" match="/configuration/appSettings/add[@key='MyMessage']/@value" />
+  </parameter>
+</parameters>
+```
+
+These parameters are expected to be set at deployment time. If an admin imports the msdeploy package, they will get a GUI where they can set parameters. Things like description, etc. are needed for that GUI. For our purposes, we don't care about the descriptions that much. The parameterEntry is interesting though. If represents an XPath to match the target setting. The above entry says find an entry in configuration->appsettings that is of type add and has key=MyMessage. Set its "value" attribute to the value of this parameter. If the target attribute was "url", then you would specify match="path/to/setting[@targetAttr='theKey']/@url. If you're looking to set the content (as opposed to an attribute), use text(). For example, if you had a setting like:
+
+```
+<mySection>
+  <myTargets>
+    <target name='foo'>myValue</target>
+  </myTargets>
+</mySection>
+```
+
+And you wanted to replace myValue, the match would be the following:
+
+/configuration/mySection/myTargets/target[@name='foo']/text()
+
+For additional usage, check http://blogs.msdn.com/b/spike/archive/2012/10/12/using-msdeploy-to-update-and-remove-sections-in-web-config-a-simple-example.aspx 
+
+
