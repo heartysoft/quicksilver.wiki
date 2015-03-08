@@ -8,6 +8,30 @@ The sample project can be found here: https://github.com/heartysoft/quicksilver-
 
 It's a basic ASP.NET MVC 5 + Web API 2 project. I've added a very simple nunit test.
 
+# Checklist
+These are the steps required, Details for the steps are outlined further below:
+
+1. Add qs.bat
+1. Ensure Nuget.exe is where qs.bat expects it to be.
+1. Add build/config.fsx
+1. Add NUnit.Runners to tools/ (unless nunit-console.exe is somewhere in the project).
+1. Tag the repo with a v* tag.
+1. Run qs.bat
+
+Tokenization:
+1. Add Parameters.xml
+1. Run qs.bat. 
+1. Get ProjectName.SetParameters.xml from deploy/ProjectName/v*.zip. Place in env/ProjectName folder as QA.xml, Live.xml, etc. Set values.
+
+CI:
+1. Add websitesCIPublishRoot to config.fsx
+1. Set CI server to use .\qs.bat builder=ci
+
+# .gitignore
+Ensure .quicksilver/, deploy/, out/ is ignored by source control. Ensure build/ is added to source control. 
+Ensure .nuget is added to source control, unless it's in PATH for all users. 
+Ensure tools/**/nunit-console.exe is in source control (or modify qs.bat to bring nunit.runners down).
+
 # Steps 
 These are the steps required with explanations. Actions to take are in bold.
 ### 1. Adding QuickSilver
