@@ -10,17 +10,17 @@ It's a basic ASP.NET MVC 5 + Web API 2 project. I've added a very simple nunit t
 
 # Steps 
 These are the steps required with explanations. Actions to take are in bold.
-### Adding QuickSilver
+### 1. Adding QuickSilver
 **Add qs.bat from https://raw.githubusercontent.com/heartysoft/quicksilver/master/qs.bat to the root of your project.**
 
-### Ensure NuGet.exe
+### 2. Ensure NuGet.exe
 By default, quicksilver looks for NuGet.exe in ".\.nuget\Nuget.exe". If you have NuGet.exe in your PATH, and the PATHs of everybody using the project (including the build server), change the references to .\.nuget\NuGet.exe to NuGet.exe in qs.bat. If you already have NuGet.exe present as part of the projet, change qs.bat so that the correct path to NuGet.exe is specified. For example, with earlier versions of Visual Studio, enabling package restore on a solution would create a .nuget folder in the folder containing the sln file. For such projects, you would need to change qs.bat so that .\.nuget\NuGet.exe becomes .\src\[ProjectName]\.nuget\NuGet.exe. 
 
 For this project, I'm **copying over the .nuget folder from another project. The version of nuget.exe is 2.8.3. I'm adding this folder to source control.**
 
 If you miss this step, you'll get file not found errors.
 
-### Adding the Build Config
+### 3. Adding the Build Config
 Add a folder called "build" in the root. Make sure this folder is not ignored. Add a file called config.fsx in the builder folder. This will be the declarative config file providing inputs to quicksilver. As a starting point, ensure the file has the contents from https://raw.githubusercontent.com/heartysoft/quicksilver/master/qs.bat .
 
 **Ensure the contents of build/config.fsx are as follows:**
@@ -49,7 +49,7 @@ This is an F# script file. It takes in default settings, and adds to it. Let's g
 * The nunit bit is giving a list of glob patterns that identify nunit projects. ** represents anything, including nested folders.
 * The websites bit identifies a list of website csproj files which will be packaged up and published. (Packaging only happens on commits with v* tags; the tags need not be annotated.)
 
-### NUnit
+### 4. NUnit
 nunit-console.exe is used to run the tests. It can be anywhere in the solution. If it's already in the project, no further action is necessary. **Otherwise run the following to add the nunit runner to the tools folder:**
 
 ```
@@ -58,7 +58,7 @@ nunit-console.exe is used to run the tests. It can be anywhere in the solution. 
 
 I usually add this to source control. If you don't want that, then add the previous command to qs.bat so that it also pulls down the runner if needed.
 
-### Tag the Repo
+### 5. Tag the Repo
 **Tag the repo by running:**
 ```
 git tag v0.0.1-alpha
@@ -66,7 +66,7 @@ git tag v0.0.1-alpha
 
 It can be a local tag for now (i.e. no need to push the tag). 
 
-### Run the Build
+### 6. Run the Build
 **Run the build by running:**
 ```
 .\qs.bat
@@ -79,7 +79,7 @@ Note: MSDeploy tokenization is different from web.config transforms.
 
 We now have a web project built, test and packaged up. We need a way of providing configuration parameters for different environments. The steps to do this are given below:
 
-### Parameters.xml
+### 1. Parameters.xml
 **Add a file called Parameters.xml to the root of the project (i.e. .csproj, not solution) for the website.** It's build action should be none, and copy to output should be false. i.e., it's not needed in the project at runtime. The file declares parameters that are to be replaced during deployment. 
 
 Connection strings are automatically considered to be parameters that will be set at deployment time. Other parameters like app settings need declaring. Only declare settings that will vary from environment to environment.
@@ -111,7 +111,7 @@ And you wanted to replace myValue, the match would be the following:
 
 For additional usage, check http://blogs.msdn.com/b/spike/archive/2012/10/12/using-msdeploy-to-update-and-remove-sections-in-web-config-a-simple-example.aspx 
 
-### Get Tokenization Template
+### 2. Get Tokenization Template
 Run the build again (make sure the commit has a v* tag).
 
 ```
@@ -119,7 +119,9 @@ Run the build again (make sure the commit has a v* tag).
 ```
 This will generate deploy/MyWebsite/v0.0.1-alpha.zip. Extract the zip. You'll see a file called MyWebsite.SetParameters.xml. Create a folder called env/MyWebsite in the root, and paste this file as QA.xml, Live.xml or any other EnvironmentName.xml. These are the files that will hold the settings for various environments. 
 
-### Set Tokenization Values
+It's not strictly necessary to run the build to get the template. You can hand create it if you want. In myt experience, having the template generated reduces the chance of errors.
+
+### 3. Set Tokenization Values
 Edit the environment xml files in env/projectName to have the correct values. For example, here's my root/env/MyWebsite/QA.xml after editing:
 
 ```
