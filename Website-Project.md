@@ -137,3 +137,38 @@ These files will get packaged up in the deployment zip on build. If there is any
 
 Run qs.bat again to ensure that the zip contains the environment files. You now have everything set up for tokenization.
 
+# CI
+The deployables are currently places in deploy/ProjectName/v*.zip. You can run this on the CI server, and it'll have the same results. Quite often, deployables need to be stored in some artifact repository. Quicksilver has built in support for this. 
+
+### 1. Specify publish folder
+Change build/config.fsx to include the CI publish folder:
+```
+#load "../.quicksilver/QuickSilver/tools/settings.fsx"
+open QuickSilver
+
+let settings = 
+    settings 
+    |> build (fun p -> 
+        {p with solutions = ["src\MyWebsite\MyWebsite.sln"]; restorePackagesPriorToBuild = true}
+    )
+    |> nunit (fun p ->
+        {p with nunitTests = [@"**\bin\@buildMode@\*Tests.dll"]}
+    )
+    |> websites (fun p ->
+        {p with projFiles = [@"**\MyWebsite.csproj"]}
+    )
+    |> websitesCIPublishRoot "\\networkshare\publish"
+```
+
+The websiteCIPublishRoot can be a local folder, or a network share. A folder [ProjectName] will be created if it doesn't exist. 
+
+### 2. Set CI Build Task
+Create a CI job with your CI server. The command to run is:
+
+```
+.\qs.bat builder=ci
+```
+
+Advanced: You can pass any additional Fake parameters to the build. Any parameters to qs.bat are forwarded to Fake.
+
+That's it. You're all set up to create deployables. Follow the page on deploying websites for how to deploy the created packages. [TODO: Add Link.]
