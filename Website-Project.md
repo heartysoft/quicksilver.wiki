@@ -48,3 +48,28 @@ This is an F# script file. It takes in default settings, and adds to it. Let's g
 * Some nuget packages need restoring prior to build (even with package restore). A symptom of this is a build failing first time saying that the build restored packages and an additional build is required. This is common with BCL build nuget packages. If such packages are used, the restorePackagesPriorToBuild = true is required. Otherwise it can be omitted.
 * The nunit bit is giving a list of glob patterns that identify nunit projects. ** represents anything, including nested folders.
 * The websites bit identifies a list of website csproj files which will be packaged up and published. (Packaging only happens on commits with v* tags; the tags need not be annotated.)
+
+## NUnit
+nunit-console.exe is used to run the tests. It can be anywhere in the solution. If it's already in the project, no further action is necessary. **Otherwise run the following to add the nunit runner to the tools folder:**
+
+```
+.\.nuget\NuGet.exe install NUnit.Runners -OutputDirectory tools/
+```
+
+I usually add this to source control. If you don't want that, then add the previous command to qs.bat so that it also pulls down the runner if needed.
+
+## Tag the Repo
+**Tag the repo by running:**
+```
+git tag v0.0.1-alpha
+```
+
+It can be a local tag for now (i.e. no need to push the tag). 
+
+## Run the Build
+**Run the build by running:**
+```
+.\qs.bat
+```
+
+This should create a deployable package in deploy/MyWebsite/v0.0.1-alpha.
