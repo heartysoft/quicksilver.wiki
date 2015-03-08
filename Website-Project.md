@@ -111,4 +111,27 @@ And you wanted to replace myValue, the match would be the following:
 
 For additional usage, check http://blogs.msdn.com/b/spike/archive/2012/10/12/using-msdeploy-to-update-and-remove-sections-in-web-config-a-simple-example.aspx 
 
+### Get Tokenization Template
+Run the build again (make sure the commit has a v* tag).
+
+```
+.\qs.bat
+```
+This will generate deploy/MyWebsite/v0.0.1-alpha.zip. Extract the zip. You'll see a file called MyWebsite.SetParameters.xml. Create a folder called env/MyWebsite in the root, and paste this file as QA.xml, Live.xml or any other EnvironmentName.xml. These are the files that will hold the settings for various environments. 
+
+### Set Tokenization Values
+Edit the environment xml files in env/projectName to have the correct values. For example, here's my root/env/MyWebsite/QA.xml after editing:
+
+```
+<?xml version="1.0" encoding="utf-8"?>
+<parameters>
+  <setParameter name="IIS Web Application Name" value="MyWebsite" />
+  <setParameter name="My Message" value="Hello, from QA" />
+  <setParameter name="DefaultConnection-Web.config Connection String" value="Data Source=(LocalDb)\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\aspnet-MyWebsite-20150308103027.mdf;Initial Catalog=aspnet-MyWebsite-20150308103027;Integrated Security=True" />
+</parameters>
+```
+
+These files will get packaged up in the deployment zip on build. If there is any sensitive information that shouldn't be in the project source repository, don't have the file for that environment in the env folder. Instead, add in the file by some other means at deployment time.
+
+Run qs.bat again to ensure that the zip contains the environment files. You now have everything set up for tokenization.
 
