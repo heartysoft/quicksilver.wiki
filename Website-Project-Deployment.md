@@ -2,7 +2,7 @@
 So you've followed the steps outlined in https://github.com/heartysoft/quicksilver/wiki/Website-Project and have a website deployment package. This page shows you what you need to do to get it deployed.
 
 # Setup Tasks
-Before you can deploy, you need to set up MSDeploy on the target machine. There are a few ways of installing this. You can find details at [link]. 
+Before you can deploy, you need to set up MSDeploy on the target machine. There are a few ways of installing this. You can find details at http://www.iis.net/downloads/microsoft/web-deploy . 
 
 Note: Unless deploying from a remote machine, the deployment service, etc. need not be set up or running. Only an installation of MS Deploy is needed when deploying from the same machine. To deploy from a remote machine, the MS Deploy service does need to be running, and all permissions set accordingly.
 
