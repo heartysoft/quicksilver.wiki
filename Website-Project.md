@@ -202,5 +202,5 @@ That's it. You're all set up to create deployables. Follow the page on deploying
 
 # Note
 * Only v* tags get packaged and published. Some CI servers can't easily detect addition of new tags to existing commits. For such servers, you'll need to create a new commit for each packaging.
-* Remember to git push --tags.Otherwise, your tags won't go up. A simple push isn't enough.
+* Remember to git push [origin master] --tags. Otherwise, your tags won't go up. A simple push isn't enough.
 * I've deleted the v0.0.1-alpha tag via git tag -d v0.0.1-alpha, and recreated it on the third commit with everything in it. Since tags are local until pushed, you can add a v* tag an experiment locally, and delete / reassign it as you see fit.
