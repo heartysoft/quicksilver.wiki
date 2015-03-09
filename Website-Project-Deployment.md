@@ -35,8 +35,11 @@ Once you have the necessary modules registered, you can add a website project to
 
 ```
 node 'machine_name' {
+     quicksilver::qs_baseline { 'qs':
+     }
+     ->
      quicksilver::web_baseline { 'qsweb':
-         msdeploy_path => 'path\to\WebDeploy_amd64_en-US.msi'
+         msdeploy_path => 'c:\vagrant\WebDeploy_amd64_en-US.msi'
      }
     ->
     iis::manage_app_pool {'AppPoolForMyWebsite':
