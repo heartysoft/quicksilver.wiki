@@ -198,4 +198,4 @@ Create a CI job with your CI server. The command to run is:
 
 Advanced: You can pass any additional Fake parameters to the build. Any parameters to qs.bat are forwarded to Fake.
 
-That's it. You're all set up to create deployables. Follow the page on deploying websites for how to deploy the created packages. [TODO: Add Link.]
+That's it. You're all set up to create deployables. Follow the page on deploying websites for how to deploy the created packages at https://github.com/heartysoft/quicksilver/wiki/Website-Project-Deployment .
