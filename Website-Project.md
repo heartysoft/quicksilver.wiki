@@ -13,9 +13,9 @@ These are the steps required, Details for the steps are outlined further below:
 
 1. Add qs.bat
 1. Ensure Nuget.exe is where qs.bat expects it to be.
-1. Add build/config.fsx
+1. Add build.fsx
 1. Add NUnit.Runners to tools/ (unless nunit-console.exe is somewhere in the project).
-1. Tag the repo with a v* tag.
+1. Tag the repo with a v* tag. (unless specifying version=x from command line)
 1. Run qs.bat
 
 Tokenization:
@@ -26,12 +26,12 @@ Tokenization:
 
 CI:
 
-1. Add websitesCIPublishRoot to config.fsx
+1. set ciPublishRoot in build.fsx
 1. Set CI server to use .\qs.bat builder=ci
 
 # .gitignore
 
-Ensure .quicksilver/, deploy/, out/ is ignored by source control. Ensure build/ is added to source control. 
+Ensure deploy/, out/ is ignored by source control. Ensure build/ is added to source control. 
 Ensure .nuget is added to source control, unless it's in PATH for all users. 
 Ensure tools/**/nunit-console.exe is in source control (or modify qs.bat to bring nunit.runners down).
 
@@ -47,33 +47,51 @@ For this project, I'm **copying over the .nuget folder from another project. The
 
 If you miss this step, you'll get file not found errors.
 
-### 3. Adding the Build Config
-Add a folder called "build" in the root. Make sure this folder is not ignored. Add a file called config.fsx in the builder folder. This will be the declarative config file providing inputs to quicksilver. As a starting point, ensure the file has the contents from https://raw.githubusercontent.com/heartysoft/quicksilver/master/qs.bat .
+### 3. Adding the Build
+Add an standard F# build file called build.fsx. #r reference FakeLib.dll (which should be in packagesFolder/fake/tools/FakeLib.dll) and #load quicksilver.fsx (which should be in packagesFolder/quicksilver/tools/quicksilver.fsx).
 
-**Ensure the contents of build/config.fsx are as follows:**
+**Ensure the contents of build.fsx are as follows:**
 
 ```
-#load "../.quicksilver/QuickSilver/tools/settings.fsx"
-open QuickSilver
+#r "packages/fake/tools/FakeLib.dll"
+#load "packages/quicksilver/tools/quicksilver.fsx"
 
-let settings = 
-    settings 
-    |> build (fun p -> 
-        {p with solutions = ["src\MyWebsite\MyWebsite.sln"]; restorePackagesPriorToBuild = true}
-    )
-    |> nunit (fun p ->
-        {p with nunitTests = [@"**\bin\@buildMode@\*Tests.dll"]}
-    )
-    |> websites (fun p ->
-        {p with projFiles = [@"**\MyWebsite.csproj"]}
-    )
+
+open Fake
+open Quicksilver
+
+//adding builder=ci on the command line will use ci publish directory.
+ciPublishRoot <- @"D:\Derp\"
+
+
+//if version=x is passed through command line, that's used.
+//otherwise, if it's a git project, a v* tag on the current commit is used.
+//specifying version explicitly here will override any other versioning mechanism in place.
+//version <- Some("1.5")
+
+//Needed if auto package restore doesn't work. Sometimes the case with BCL builds, etc.
+restoreNugetPackagesTo "./packages"
+
+Target "Default" (fun x ->
+    //also, CleanDirs [...]
+    CleanDir outDir                              
+    //must be exact path(s)   
+    buildSolutions ["MyWebAppForDeployment.sln"] 
+    //list of glob patterns to test with nunit. Requires nunit.runners to be installed in a subdirectory.
+    testWithNUnit [@"**\bin\@buildMode@\*Tests.dll"]
+    //Glob patterns for websites to create quicksilver packages for.
+    packageQuicksilverWebsites [@"**\MyWebAppForDeployment.csproj"]
+)
+
+
+RunTargetOrDefault "Default"
 ```
 
-This is an F# script file. It takes in default settings, and adds to it. Let's go through what it's doing here:
+This is an Fake build file. Let's go through what it's doing here:
 
-* The build bit identifies solutions to build. You can build multiple solutions (if so, use ["A.sln"; "B.sln"] as the solutions parameter). The path has to be fully specified from the root. Globs are intentionally disallowed here.
-* Some nuget packages need restoring prior to build (even with package restore). A symptom of this is a build failing first time saying that the build restored packages and an additional build is required. This is common with BCL build nuget packages. If such packages are used, the restorePackagesPriorToBuild = true is required. Otherwise it can be omitted.
-* The nunit bit is giving a list of glob patterns that identify nunit projects. ** represents anything, including nested folders.
+* Some nuget packages need restoring prior to build (even with package restore). A symptom of this is a build failing first time saying that the build restored packages and an additional build is required. This is common with BCL build nuget packages. If such packages are used, the restoreNugetPackagesTo line is required. Otherwise it can be omitted.
+* The buildSolutions bit identifies solutions to build. You can build multiple solutions (if so, use ["A.sln"; "B.sln"] as the solutions parameter). The path has to be fully specified from the root. Globs are intentionally disallowed here.
+* The nunit bit is giving a list of glob patterns that identify nunit projects. ** represents anything, including nested folders. Be careful with the glob pattern. Often, dlls in obj folders get added by mistake. As such, having bin in the path helps.
 * The websites bit identifies a list of website csproj files which will be packaged up and published. (Packaging only happens on commits with v* tags; the tags need not be annotated.)
 
 ### 4. NUnit
@@ -168,26 +186,9 @@ Run qs.bat again to ensure that the zip contains the environment files. You now 
 The deployables are currently places in deploy/ProjectName/v*.zip. You can run this on the CI server, and it'll have the same results. Quite often, deployables need to be stored in some artifact repository. Quicksilver has built in support for this. 
 
 ### 1. Specify publish folder
-Change build/config.fsx to include the CI publish folder:
-```
-#load "../.quicksilver/QuickSilver/tools/settings.fsx"
-open QuickSilver
+Ensure ciPublishRoot is set (it's mutable).
 
-let settings = 
-    settings 
-    |> build (fun p -> 
-        {p with solutions = ["src\MyWebsite\MyWebsite.sln"]; restorePackagesPriorToBuild = true}
-    )
-    |> nunit (fun p ->
-        {p with nunitTests = [@"**\bin\@buildMode@\*Tests.dll"]}
-    )
-    |> websites (fun p ->
-        {p with projFiles = [@"**\MyWebsite.csproj"]}
-    )
-    |> websitesCIPublishRoot "\\networkshare\publish"
-```
-
-The websiteCIPublishRoot can be a local folder, or a network share. A folder [ProjectName] will be created if it doesn't exist. 
+The ciPublishRoot can be a local folder, or a network share. A folder [ProjectName] will be created if it doesn't exist. 
 
 ### 2. Set CI Build Task
 Create a CI job with your CI server. The command to run is:
@@ -195,6 +196,7 @@ Create a CI job with your CI server. The command to run is:
 ```
 .\qs.bat builder=ci
 ```
+If you're not using git tag versioning, you can specify the version with version=x on the call to qs.bat, where x is the desired version.
 
 Advanced: You can pass any additional Fake parameters to the build. Any parameters to qs.bat are forwarded to Fake.
 
